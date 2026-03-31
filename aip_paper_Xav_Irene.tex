@@ -1,0 +1,1170 @@
+\documentclass[%
+ aip,
+% jmp,
+% bmf,
+% sd,
+% rsi,
+ amsmath,amssymb,
+%preprint,%
+ reprint,%
+%author-year,%
+%author-numerical,%
+% Conference Proceedings
+]{revtex4-1}
+
+\usepackage[utf8]{inputenc}
+
+\usepackage{graphicx}% Include figure files
+\usepackage{dcolumn}% Align table columns on decimal point
+%\usepackage[mathlines]{lineno}% Enable numbering of text and display math
+%\linenumbers\relax % Commence numbering lines
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{etoolbox}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, positioning}
+\usetikzlibrary{chains}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{graphicx}% Include figure files
+\usepackage{bm}% bold math
+\usepackage{caption}
+\usepackage{lipsum}
+\usepackage{float}
+\usepackage{mathrsfs}
+\usepackage{subcaption} % For subfigures
+\usepackage{caption} % For caption customization
+\usetikzlibrary{shapes.geometric, positioning, chains, arrows.meta}
+\usetikzlibrary{decorations.pathreplacing, calc}
+
+%% Apr 2021: AIP requests that the corresponding 
+%% email to be moved after the affiliations
+\makeatletter
+\def\@email#1#2{%
+ \endgroup
+ \patchcmd{\titleblock@produce}
+  {\frontmatter@RRAPformat}
+  {\frontmatter@RRAPformat{\produce@RRAP{*#1\href{mailto:#2}{#2}}}\frontmatter@RRAPformat}
+  {}{}
+}%
+\makeatother
+
+\newcommand{\ire}[1]{{ \color{blue}{\it From I.:} #1}}
+
+\newcommand{\xav}[1]{{ \color{red}{\it From X.:} #1}}
+
+
+\newcommand{\ida}[1]{{ \color{green} #1}}
+
+\setlength{\parskip}{1em} % Sets the space between paragraphs to 1em
+\setlength{\parindent}{0em} % Sets the paragraph indentation to 0em
+
+\begin{document}
+
+\preprint{AIP/123-QED}
+
+\title{Qubit Spin Chains with Synaptic Plasticity: Dynamical Control and Emergent Behaviour}
+% Force line breaks with \\
+\author{Xavier Laurent}
+\email{xfbl500@york.ac.uk}
+ \altaffiliation[Also at ]{Department of Physics, University of York, York YO10 5DD, United Kingdom}%Lines break automatically or can be forced with \\
+\author{Irene D'Amico}%
+\affiliation{%
+Department of Physics, University of York, York YO10 5DD, United Kingdom\\
+}%
+
+
+\date{\today}% It is always \today, today,
+             %  but any date may be explicitly specified
+
+\begin{abstract}
+We explore the behaviour of a spin chain of qubits with biologically-inspired qubit interactions and integrate the synaptic theory of working memory into the quantum model. We show that it is possible to dynamically modify the period of a chain of qubits originally set up for perfect state transfer, and vary it over orders of magnitude by using the interplay between "depression" and other parameters from the synaptic model. This interplay manifests as a competition between state localisation and delocalisation.
+We track quantum correlations' dynamics via two different types of entanglement. With single-site entanglement, we investigate how the possibility of transferring information between the chain’s ends is supported or impaired by the dynamics induced by the biologically-inspired interactions; qubit-to-qubit entanglement helps shed light on information flow across the chain, as well as the possibility of creating and/or freezing useful entanglement.
+Our results demonstrate a novel method for accelerating or decelerating quantum information transfer across a qubit chain, a functionality of significant value in quantum computing and other quantum technologies.
+\begin{description}
+\item[Keywords]
+spin chains, neurons, quantum computation, entanglement, dynamical synapses
+\end{description}
+\end{abstract}
+
+\maketitle
+
+\section{\label{sec:intro}Introduction}
+
+Spin chains, which are linear arrays of interacting quantum spins, represent an important model for quantum information processing. These chains are renowned for their ability to smoothly transfer quantum information along their entire length, a key feature for quantum communication~\cite{Bose:2007}. Additionally, they can be instrumental in generating and distributing quantum entanglement~\cite{Ramirez:2015}, a critical quantity that forms the foundation of quantum computing's capabilities~\cite{Estarellas:2020}.
+
+What distinguishes spin chains from conventional gate-based quantum systems is their operational simplicity. While gate-based systems often necessitate intricate control, such as toggling connections between qubits, spin chains can transfer quantum states through the inherent dynamics of the system governed by a Hamiltonian~\cite{Bose:2007}. This can reduce complexity and minimise potential errors arising from frequent switching, though engineered coupling profiles may still be required to achieve high-fidelity transfer.
+
+Physical implementations of quantum information processing are diverse, each having unique characteristics and applications. Spin chains, can be realised through various solid-state experimental platforms. For instance, quantum dots~\cite{Loss:1998, Amico:2006, Burkard:2023}, or ions trapped in electromagnetic fields~\cite{Brown:2016, Blatt:2012}, can be viewed through the lens of spin chains. Other notable examples include superconducting qubits~\cite{Berggren:2004, Devoret:2013}, Nitrogen-vacancy centres in diamond, where an electron spin is hyperfine-coupled to nearby nuclear spins, offer a natural solid-state few-spin register~\cite{Childress:2006}, neutral atoms in optical lattices~\cite{Mandel:2003}, and optical waveguide arrays, which can emulate spin chain dynamics through evanescent coupling~\cite{PerezLeija:2013, Chapman:2016}.
+
+Drawing inspiration from the field of neuroscience can significantly enrich quantum information research. In neuroscience, the modelling of neural systems often involves binary neurons, which can be represented by qubits in quantum systems, with simplistic interactions between these units~\cite{Tacchino:2019} . Yet, in classical neural networks and biological neural population models, an essential element emerges: the synapses. These are vital for the transmission of information encoded in the neurons' firing patterns. The process is highly non-linear, involving complex biophysical processes like the trafficking and recycling of neurotransmitter molecules at the synapses, crucial for electrical signal transmission among interconnected neurons.
+
+These studies reveal that brain dynamics, akin to dynamics in classical neural networks, influence aspects such as storage capacity and the emergence of dynamic memory~\cite{Torres2013}. This rich body of knowledge from neuroscience offers valuable insights and paradigms that could be adapted to quantum information science, as illustrated in Fig. \ref{fig:Neurons}. The study of synaptic transmission, specifically long-term potentiation and long-term depression, is also applied in the development of 'neuromorphic' devices. These include synaptic transistors—devices named for their similarity to neural connections and designed to enhance performance~\cite{Yan:2023}. Overall, these systems leverage biologically inspired plasticity to achieve tunable, memory-like dynamics, albeit through markedly different physical platforms. The device of Yan et al~\cite{Yan:2023} demonstrates a feasible classical 'electronic ratchet' at room temperature, whereas our quantum spin chain framework provides a theoretical blueprint for controllable, entanglement-based information transfer.
+
+Following this line of thought, Torres and Manzano~\cite{Torres:2022} have employed classical neural network behaviours in a simple quantum two-qubit model and investigated its dynamics and entanglement properties. Their motivation was to understand how such mechanisms can be utilised within Quantum Neural Networks (QNNs)~\cite{Abbas:2021}.
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/axon.png}
+   \caption{Neurons (left) and spin chain of qubits (right). 
+Illustration generated with the assistance of generative AI.}
+    \label{fig:Neurons}
+\end{figure}
+
+Building upon their findings and methods, we have extended their model to encompass more interconnected qubits and incorporate a more comprehensive activity-based dynamic interaction analogous to classical dynamic synapses used to describe short-term plasticity, with both synaptic depression and facilitation. Already by expanding to just three-qubit system, we can observe richer interactions and calculate various types of entanglement measures that were not possible with a two-qubit setup.
+
+\section{\label{sec:STSPmodel}Short-Term Synaptic Plasticity Model}
+
+\subsection{\label{sec:STSPlasticity}Short-Term Synaptic Plasticity}
+
+The dynamical control employed in the model is inspired by a specific type of working memory model. Working memory is the cognitive system that enables us to retain and manipulate information over short periods of time~\cite{Cowan:2008}. It is regarded as a fundamental cognitive process and is essential for various tasks, including language comprehension, learning, and reasoning.
+
+The synaptic theory of working memory~\cite{Mongillo:2008} proposes that this temporary storage of information is accomplished through changes in the synaptic strength between neurons. 
+On short time scales, of the order of tens of milliseconds to seconds, synaptic modifications are mostly dependent on presynaptic activity only. This form of short-term plasticity has been proposed to influence the computational~\cite{Abbott:2004} aspects of classical neural networks, such as the maintenance of short-term memory~\cite{Barak:2007}.
+\subsection{\label{sec:SDFaciliation}
+Synaptic depression and facilitation}
+
+Mathematically simple yet experimentally accurate, the Mongillo model ~\cite{Mongillo:2008} aims to capture the processes of synaptic facilitation and depression observed in neurons.
+
+The facilitation-depression interplay is sketched in Fig. \ref{fig:system_representation}.
+
+% Place this in the "Synaptic depression and facilitation" subsection.
+% Requires: \usetikzlibrary{shapes.geometric, positioning, chains, arrows.meta}
+% DELETE the old \includegraphics{Kinetic scheme.drawio.png} figure block.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    scale=0.72, every node/.style={transform shape},
+    box/.style={draw, thick, minimum width=0.9cm, minimum height=0.55cm,
+                font=\normalsize},
+    rbox/.style={box, red},
+    bbox/.style={box, blue},
+  ]
+
+  %% ===== PANEL A: Kinetic scheme + ODEs =====
+  \node[anchor=north west, font=\normalsize\bfseries,
+        transform shape=false] at (-0.6, 5.6) {(a)};
+
+  % --- Kinetic scheme ---
+  \node[rbox] (x) at (0, 4) {\textcolor{red}{$r$}};
+  \node[rbox] (onemx) at (2.8, 4) {\textcolor{red}{$1{-}r$}};
+  \node[bbox] (u) at (1.4, 2.6) {\textcolor{blue}{$u$}};
+  \node[bbox] (onemu) at (1.4, 1.2) {\textcolor{blue}{$1{-}u$}};
+
+  % x <-> 1-x arrows
+  \draw[->, red, thick] (x.north) -- ++(0,0.4)
+        -| node[above, pos=0.25, font=\scriptsize, red]
+           {$\tau_{\mathrm{D}}$} (onemx.north);
+  \draw[->, red, thick] (onemx.south) -- ++(0,-0.4) -| (x.south);
+
+  % u -> x-row
+  \draw[->, blue, thick] (u.north) -- ++(0, 0.5);
+
+  % 1-u <-> u
+  \draw[->, blue, thick] (onemu.north) -- (u.south);
+  \node[left=1pt of u, blue, font=\scriptsize] {$U$};
+  \node[right=2pt of u, blue, font=\scriptsize] {$\tau_{\mathrm{F}}$};
+  \draw[->, blue, thick] (u.south west) -- (onemu.north west);
+
+  % --- ODEs (right of scheme) ---
+  \node[anchor=west, font=\small] at (4.2, 4.2) {%
+    $\displaystyle \textcolor{red}{\frac{dr}{dt}} =
+    \frac{1-r}{\textcolor{red}{\tau_{\mathrm{D}}}}
+    - \textcolor{blue}{u}\,\textcolor{red}{r}\,
+    \delta(t{-}t_{\mathrm{sp}})$};
+
+  \node[anchor=west, font=\small] at (4.2, 2.4) {%
+    $\displaystyle \textcolor{blue}{\frac{du}{dt}} =
+    \frac{\textcolor{blue}{U{-}u}}{\textcolor{blue}{\tau_{\mathrm{F}}}}
+    + \textcolor{blue}{U}(1{-}\textcolor{blue}{u})\,
+    \delta(t{-}t_{\mathrm{sp}})$};
+
+  %% ===== PANEL B: Time traces (stacked below) =====
+  \node[anchor=north west, font=\normalsize\bfseries,
+        transform shape=false] at (-0.6, 0.6) {(b)};
+
+  \def\traceX{0.2}
+  \def\traceW{9.0}
+
+  % --- Pre-synaptic spikes (bottom) ---
+  \def\preY{-4.8}
+  \node[anchor=east, font=\scriptsize] at (\traceX-0.1, \preY+0.3) {pre};
+  \draw (\traceX, \preY) -- ++(\traceW, 0);
+  \foreach \sx in {0.5,0.95,1.4,1.85,2.3,2.75,3.2,3.65,4.1} {
+    \draw (\traceX+\sx, \preY) -- ++(0, 0.5);
+  }
+  \foreach \sx in {6.0,7.0,8.0} {
+    \draw (\traceX+\sx, \preY) -- ++(0, 0.5);
+  }
+  \node[anchor=west, font=\scriptsize]
+    at (\traceX+\traceW+0.1, \preY+0.25) {$V_{\mathrm{m}}$};
+  \node[fill=black, regular polygon, regular polygon sides=3,
+        inner sep=1.2pt, shape border rotate=180]
+    at (\traceX-0.45, \preY+0.2) {};
+
+  % Scale bar
+  \draw[thick] (\traceX+4.5, \preY-0.5) -- ++(2.2,0);
+  \node[font=\scriptsize] at (\traceX+5.6, \preY-0.8) {200\,ms};
+
+  % --- Synaptic variables (middle) ---
+  \def\synY{-3.2}
+  \node[anchor=east, font=\scriptsize, text width=1.0cm, align=right]
+    at (\traceX-0.1, \synY+0.7) {synaptic\\[-2pt] variables};
+  \draw (\traceX, \synY) -- ++(\traceW, 0);
+  \draw (\traceX, \synY) -- ++(0, 1.6);
+  \node[anchor=east, font=\tiny] at (\traceX-0.05, \synY) {0};
+  \node[anchor=east, font=\tiny] at (\traceX-0.05, \synY+1.5) {1};
+
+  % x trace (red) -- depression then recovery
+  \draw[red, thick]
+    (\traceX, \synY+1.45)
+    -- ++(0.5,0) -- ++(0.05,-0.28)
+    -- ++(0.4,0) -- ++(0.05,-0.27)
+    -- ++(0.4,0) -- ++(0.05,-0.23)
+    -- ++(0.4,0) -- ++(0.05,-0.18)
+    -- ++(0.4,0) -- ++(0.05,-0.14)
+    -- ++(0.4,0) -- ++(0.05,-0.10)
+    -- ++(0.4,0) -- ++(0.05,-0.07)
+    -- ++(0.4,0) -- ++(0.05,-0.04)
+    -- ++(0.4,0)
+    .. controls ++(0.6,0.1) and ++(-0.8,-0.5) .. (\traceX+6.0, \synY+0.95)
+    -- ++(0.05,-0.18)
+    .. controls ++(0.4,0.15) .. (\traceX+7.0, \synY+1.05)
+    -- ++(0.05,-0.18)
+    .. controls ++(0.4,0.15) .. (\traceX+8.0, \synY+1.15)
+    -- ++(0.05,-0.13)
+    .. controls ++(0.4,0.15) .. (\traceX+\traceW, \synY+1.30);
+  \node[red, font=\scriptsize\bfseries, anchor=west]
+    at (\traceX+\traceW+0.1, \synY+1.30) {$r$};
+
+  % u trace (blue) -- facilitation then decay
+  \draw[blue, thick]
+    (\traceX, \synY+0.12)
+    -- ++(0.5,0) -- ++(0.05,0.18)
+    -- ++(0.4,-0.02) -- ++(0.05,0.20)
+    -- ++(0.4,-0.04) -- ++(0.05,0.18)
+    -- ++(0.4,-0.04) -- ++(0.05,0.15)
+    -- ++(0.4,-0.03) -- ++(0.05,0.12)
+    -- ++(0.4,-0.03) -- ++(0.05,0.10)
+    -- ++(0.4,-0.03) -- ++(0.05,0.08)
+    -- ++(0.4,-0.03) -- ++(0.05,0.06)
+    -- ++(0.4,-0.02)
+    .. controls ++(0.6,-0.3) and ++(-0.8,0.4) .. (\traceX+6.0, \synY+0.15)
+    -- ++(0.05,0.15)
+    .. controls ++(0.4,-0.12) .. (\traceX+7.0, \synY+0.13)
+    -- ++(0.05,0.15)
+    .. controls ++(0.4,-0.10) .. (\traceX+8.0, \synY+0.11)
+    -- ++(0.05,0.12)
+    .. controls ++(0.4,-0.10) .. (\traceX+\traceW, \synY+0.09);
+  \node[blue, font=\scriptsize\bfseries, anchor=west]
+    at (\traceX+\traceW+0.1, \synY+0.09) {$u$};
+
+  % --- Post-synaptic trace (top) ---
+  \def\postY{-1.0}
+  \node[anchor=east, font=\scriptsize]
+    at (\traceX-0.1, \postY+0.4) {post};
+  \draw (\traceX, \postY) -- ++(\traceW, 0);
+  \node[anchor=west, font=\scriptsize]
+    at (\traceX+\traceW+0.1, \postY+0.4) {$V_{\mathrm{m}}$};
+  \node[fill=black, regular polygon, regular polygon sides=3,
+        inner sep=1.2pt, shape border rotate=0]
+    at (\traceX-0.45, \postY+0.3) {};
+
+  % EPSPs -- burst (decreasing)
+  \foreach \sx/\ht in {0.5/1.1, 0.95/0.82, 1.4/0.60, 1.85/0.42,
+                        2.3/0.28, 2.75/0.20, 3.2/0.15, 3.65/0.11, 4.1/0.08} {
+    \draw[thick] (\traceX+\sx, \postY) .. controls
+      (\traceX+\sx+0.06, \postY+\ht) and
+      (\traceX+\sx+0.12, \postY+\ht*0.55) ..
+      (\traceX+\sx+0.25, \postY);
+  }
+  % Late recovered EPSPs
+  \foreach \sx/\ht in {6.0/0.45, 7.0/0.40, 8.0/0.35} {
+    \draw[thick] (\traceX+\sx, \postY) .. controls
+      (\traceX+\sx+0.06, \postY+\ht) and
+      (\traceX+\sx+0.12, \postY+\ht*0.55) ..
+      (\traceX+\sx+0.25, \postY);
+  }
+
+\end{tikzpicture}
+\captionsetup{justification=raggedright,singlelinecheck=false}
+\caption{Tsodyks--Markram model of short-term synaptic plasticity.
+\textbf{(a)}~Kinetic scheme and differential equations governing the
+recovered fraction~$r$ (depression, red) and release probability~$u$
+(facilitation, blue). At each presynaptic spike at time~$t_{\mathrm{sp}}$,
+a fraction~$u\,r$ of neurotransmitter is released.
+Between spikes, $r$ recovers with time constant~$\tau_{\mathrm{D}}$
+and $u$ relaxes toward~$U$ with time constant~$\tau_{\mathrm{F}}$.
+\textbf{(b)}~Simulated response to a burst followed by isolated spikes:
+postsynaptic potentials (top), synaptic variables (middle), and
+presynaptic spike train (bottom).
+Adapted from Mongillo, Barak \& Tsodyks~\cite{Mongillo:2008}.}
+\label{fig:system_representation}
+\end{figure}
+
+
+The synaptic facilitation process is modelled using the dynamic variable $u$. The release probability of neurotransmitters increases due to the influx of calcium ions into the presynaptic terminal during a spike. The variable $u$ represents the instantaneous release probability, which rises with calcium influx and subsequently decays over time with a characteristic time $\tau_f$. Here, $U$ denotes the baseline release probability.
+
+The synaptic depression process is modelled using the dynamic variable $r$. When a presynaptic neuron fires a spike, a fraction $u$ of the available neurotransmitter is released. After release, the neurotransmitter resources are depleted, and they recover over time with a characteristic time $\tau_d$.
+
+These two competing processes, depression and facilitation, can be adjusted by manipulating the time constants $\tau_d$ and $\tau_f$, which influence the behaviour of synapses according to 
+\begin{equation}
+\frac{dr}{dt} = \frac{1 - r}{\tau_d} - u r \delta(t-t_{sp})
+\label{depression}  
+\end{equation}
+\begin{equation}
+\frac{du}{dt} = \frac{U - u}{\tau_f} + U (1 - u) \delta(t-t_{sp}) 
+\label{facilitation}
+\end{equation}
+where \(t_{sp}\) denotes the time at which the presynaptic spike arrives at the synapse. By solving these equations for $r$ and $u$, the model can reproduce the richness of synaptic processes observed in the brain, such as 
+retrieving memory when the model is part of a neural network~\cite{Mongillo:2008}.
+
+\section{\label{sec:QSM}Quantum System Model}
+\subsection{\label{sec:SpinChain}Spin Chain Model}
+
+We consider in this paper a linear spin chain  with nearest-neighbor interactions, as  described by the time-dependent XY-Hamiltonian
+
+\begin{align}
+H_{XY} &= \frac{1}{2} \sum_{i=1}^{N-1} \Omega_{i,i+1}(t) \left( \sigma_x^i \sigma_x^{i+1} + \sigma_y^i \sigma_y^{i+1} \right) \nonumber \\
+&+ \sum_{i=1}^{N} \frac{\epsilon_i}{2} \left( \sigma_z^i + 1 \right),
+\label{eq:timedependentH}
+\end{align}
+where $N$ is the total number of spins (qubits) and $\sigma_x^i$ , $\sigma_y^i$ , $\sigma_z^i$ are the Pauli operators acting on spin $i$, and we only consider the homogeneous case with $\epsilon_i=0$.
+
+
+Here $\Omega_{i,i+1}$ denotes the interaction strength between neighbouring spins, and it is time-dependent. The second term represents the local z-component energy contributions for each spin, potentially influenced by an external field or inherent material heterogeneity.
+
+\subsection{Perfect State Transfer}
+Spin chains and networks hold promise as quantum data buses, but uniform coupling schemes have scalability limitations, such as the decay of fidelity (see, e.g.,~\cite{wreo20556}). To address this, various spin chain designs have been developed that enable efficient state transport over arbitrary chain lengths~\cite{Abdulsalam2022, Estarellas:2020, Riegelmeyer:2020, Estrellas:2017, Alsulami2024, Osborne2004, Lorenzo:2013, Ohshima2007, Burgarth:2005}. When these designs achieve~\textit{perfect state transfer} (PST), meaning the transfer fidelity is unity, they are particularly effective~\cite{Kay2010, Albanese2004, Nikolopoulos2004}. 
+
+
+High-fidelity quantum state transfer can be achieved through various engineered methods. These include applying local magnetic fields~\cite{Lorenzo:2013} or wave-packet encoding~\cite{Osborne2004}. Additionally, one of the most effective approaches is engineering the interactions between spins to facilitate PST for example vary the coupling strengths between adjacent spins in the chain~\cite{Christandl:2004, Kay2010}.
+
+We are interested in understanding how depression may alter information transfer and retrieval across the chain. To this end, we consider parameters that, for a constant $r(t) = c$, would lead to perfect state transfer (PST) across the chain~\cite{Nikolopoulos2004}.
+
+This can be done using 
+\begin{equation}
+    \Omega_{i,i+1} = \Omega \sqrt{i(N-i)}
+    \label{eq:PST}
+\end{equation}
+
+Regarded as the "perfect wire" for quantum data transmission, these type of chains are ideal for studying transport deterioration like Anderson localisation~\cite{ronke2016}.
+
+For the depression-only case, the time-dependent coupling entering the Hamiltonian~\eqref{eq:timedependentH} is given by
+\begin{equation}
+  \Omega_{i,i+1}(t) = \Omega_{i,i+1}\, r(t),
+  \label{eq:coupling_depression}
+\end{equation}
+where $\Omega_{i,i+1}$ satisfies the PST condition of Eq.~\eqref{eq:PST}, and $r(t)$ is the synaptic depression variable whose dynamics are specified in Eq.~\eqref{eq:r_dynamics1}.
+
+
+
+
+In most of our calculations we will consider $N=3$ (corresponding to $J_{12}=J_{23}$) and the dynamics will be initialized by exciting the first qubit,   $Q_1$ (see Fig. \ref{fig:3circle_chain}). \begin{figure}
+\centering
+\begin{tikzpicture}[start chain=going right, node distance=0.6 cm]
+    % Circles
+    \node[on chain, circle, draw, fill=red!30, minimum size=0.75cm] (Q1) {$Q_1$};
+    \node[on chain, circle, draw, minimum size=0.75cm] (Q2) {$Q_2$};
+    \node[on chain, circle, draw, minimum size=0.75cm] (Q3) {$Q_3$};
+    
+    % Lines between circles
+    \draw (Q1.east) -- (Q2.west);
+    \draw (Q2.east) -- (Q3.west);
+\end{tikzpicture}
+\caption{Three-qubit spin chain with excitation on $Q_1$ (pink shade).}
+\label{fig:3circle_chain}
+\end{figure}
+
+
+\subsection{\label{sec:level2}Quantum version of the Tsodyks–Markram model for depression and facilitation}
+
+We aim to enhance non-linearity in our approach while maintaining a unitary evolution. To this end, we have combined the two approaches proposed by Torres and Manzano, as described below.
+
+The equations we now use to determine the system's dynamics are given by:
+
+\begin{equation}\label{eq:Liouville}
+\frac{d\rho(t)}{dt} = -\,i\,\bigl[\hspace{0.25em}H(t),\,\rho(t)\bigr]%
+\footnote{%
+  In this work, we take $\hbar = 1$ for convenience. Otherwise, the 
+  Liouville--von Neumann equation is 
+  $\frac{d\rho}{dt} = -\frac{i}{\hbar}[H,\rho]$.
+},
+\end{equation}
+\begin{align}
+\frac{\mathrm{d} r(t)}{\mathrm{d} t} &= \frac{1 - r(t)}{\tau_d} - u(t)\,r(t)\,s(t),
+\label{eq:r_dynamics1} \\
+\frac{\mathrm{d} u(t)}{\mathrm{d} t} &= \frac{U - u(t)}{\tau_f} + U\bigl(1 - u(t)\bigr)\,s(t).
+\label{eq:u_dynamics1}
+\end{align}
+
+Eqs.~(\ref{eq:r_dynamics1}) and~(\ref{eq:u_dynamics1}) mimic the original classical model, with the difference that the spikes in the depression and facilitation dynamics are now driven by the stochastic variable $s$.
+
+We implement a non-linear feedback mechanism that responds to the flow of information across the chain in the quantum version of the Tsodyks–Markram model. In ref.~\cite{Torres:2022}, two approaches are considered: a unitary evolution based on the average population of the second qubit, and a stochastic approach based on an actual measurement of that population followed by wave-function collapse. We choose to follow an intermediate method, as explained below.
+
+As in the original paper, we use the stochastic variable $s$, which is updated at times $t_m = m\,\Delta t$, where $\Delta t = 0.01$, and depends on the local population of the $i$-th qubit in the chain as follows:
+
+\begin{equation}
+s(t) = s_m \quad \text{for } t_m \le t < t_{m+1}
+\label{eq:s_time}
+\end{equation}
+with
+\begin{equation}
+s_m = \begin{cases}
+1 & \text{if } x_{\text{rand}} < \left\langle\sigma^{+}_i \sigma^{-}_i\right\rangle \\
+0 & \text{if } x_{\text{rand}} > \left\langle\sigma^{+}_i \sigma^{-}_i\right\rangle
+\end{cases},
+\label{eq:s_update}
+\end{equation}
+and $x_{\text{rand}} \in [0,1]$ is a random number from a uniform distribution.
+
+The process described in Eq.~(\ref{eq:s_update}) mimics a measurement~\cite{Torres:2022}. However, we do not collapse the wave function, as this is not necessary in a simulation. Instead, the result is fed back via the variable $s$ to influence the dynamics of the depression variable $r(t)$. The idea is that the resulting simulation dynamics for $\Omega_{i,i+1}(t)$ can be recorded and subsequently used to drive the corresponding physical system in a laboratory setting. In this way, the dynamics observed in our simulations could be replicated by a physical system.
+
+Essentially, the simulation can be employed as a control protocol for the physical system. The benefits of this approach include avoiding disturbance to the physical system via measurements and eliminating the need to average over all possible dynamics arising from wave-function collapse. It may be appropriate to consider our simulation as a generator of chirped pulse shapes, designed to steer the dynamics of the physical system.
+
+\subsection{\label{sec:level2}Entanglement}
+
+Entanglement stands out as the quintessential "non-classical" characteristic of quantum physics~\cite{Horodecki:2009}, forming the foundation for a host of innovative quantum applications. It is an essential component for teleportation~\cite{Bennett:1993}, drives the functionality of measurement-based quantum processing and computing~\cite{Raussendorf:2001}, enables secure communications~\cite{Ekert:1991}, and enhances our sensing and measurement capabilities beyond the limitations of traditional instruments~\cite{Giovannetti:2004}. As such, the production and distribution of entanglement serve as highly valuable building blocks, paving the way for an extensive array of quantum applications.
+
+The overall state of the spin chain is a pure state, however if part of the chain is traced out, the resulting state will be in general mixed hence we use the negativity as a measure of bipartite entanglement.
+
+For an $n$-qubit system represented by a density matrix $\rho_s$, the generalised negativity is defined as:
+\begin{equation}
+N(\rho_s) = \frac{1}{2} \left( \sum_{i} |\lambda_i| - 1 \right),
+\label{eq:negativity}
+\end{equation}
+where $\lambda_i$ represent the eigenvalues of the partial transpose $\rho_s^{\Gamma}$ of the density matrix $\rho_s$, taken with respect to one part of the system~\cite{Peres1996}. This can correspond to any bipartite division of the $n$-qubit system into $k$ qubits and $n-k$ qubits. A non-zero value of $N(\rho_s)$ indicates entanglement between the chosen partitions of the system.
+
+
+Given a chain of qubits it is possible to consider different types of partition and hence compute different types of entanglement, two of which are detailed below.
+\subsubsection{\label{sec:level3}
+Single site entanglement}
+In this type of bipartite entanglement, the chain is partitioned into a single qubit and the remainder of the chain. When calculating the corresponding negativity for qubit $Q_i$, denoted $N_{\text{ss}}^{Q_i}(\rho)$ using Eq.~\eqref{eq:negativity}, with $\rho_s=\rho$, representing the entire qubit chain.
+
+This partitioning can be iterated over all qubits in the chain to observe how the entanglement varies across the system. In a dynamical setting, the time evolution of the single-site entanglement may provide insight into the flow of quantum correlations along the chain, which is closely linked to the evolution of the system state and, consequently, to the flow of information.
+
+This form of entanglement isolates the qubit to be analysed and examines its correlation with the remainder of the chain, as illustrated for a three-qubit system in Fig.~\ref{fig:Bipartite}.
+\begin{figure}[H]
+\centering
+\includegraphics [scale=0.25] {images/entanglement1.png}
+\caption{Bipartite splits for a single site entanglement between the three qubits $Q_1$, $Q_2$ and $Q_3$.}
+\label{fig:Bipartite}
+\end{figure} 
+
+
+
+
+\subsubsection{\label{sec:level3}
+Qubit-qubit entanglement}
+Here, the degrees of freedom of all qubits except two are traced out. The negativity $N_{\text{qq}}^{Q_1,Q_3}(\rho)$  between the two remaining qubits is then calculated from Eq.~(\ref{eq:negativity}) using the reduced corresponding 2 qubit density matrix.
+
+Here, we will focus on the entanglement between the two qubits located at opposite ends of the chain. This measure can reveal how the chain dynamics either facilitate or hinder the potential for information transfer between its extremities. Understanding these dynamics can inform the optimisation of short-distance quantum communication protocols~\cite{williams2017}, the creation and/or freezing of useful entanglement~\cite{amico2007}, the implementation of two-qubit gating~\cite{brunner2011}, and improvements in the reliability and efficiency of quantum networks~\cite{Estarellas:2020, Riegelmeyer:2020}.
+
+% ============================================================
+% FIGURE 2: Qubit-qubit entanglement — Q1 vs Q3, Q2 traced out
+% NEW figure for the qubit-qubit entanglement subsection
+% ============================================================
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    scale=0.9, every node/.style={transform shape},
+    qubit/.style={circle, draw, thick, double, minimum size=0.9cm,
+                  font=\normalsize},
+    ghost/.style={circle, draw, thick, double, dashed, minimum size=0.9cm,
+                  font=\normalsize, text=gray, draw=gray!50},
+    group/.style={rounded corners=4pt, draw, thick, inner sep=6pt},
+    arrow/.style={<->, thick, gray, >=Stealth, line width=1.2pt},
+    dashedline/.style={dashed, thick, gray},
+    tracedlabel/.style={font=\scriptsize, text=gray, transform shape=false},
+  ]
+
+  % ---- Panel 1: Full chain with Q2 faded ----
+  \def\px{0}
+  \node[qubit] (A1) at (\px, 0) {$Q_1$};
+  \node[ghost] (A2) at (\px+2.0, 0) {$Q_2$};
+  \node[qubit] (A3) at (\px+4.0, 0) {$Q_3$};
+  % Chain links
+  \draw[thick, gray!40, dashed] (A1.east) -- (A2.west);
+  \draw[thick, gray!40, dashed] (A2.east) -- (A3.west);
+  % Traced-out label
+  \node[tracedlabel] at ($(A2)+(0, -0.85)$) {traced out};
+  % Cross through Q2
+  \draw[gray!50, thick] ($(A2)+(-0.28, 0.28)$) -- ($(A2)+(0.28,-0.28)$);
+  \draw[gray!50, thick] ($(A2)+(-0.28,-0.28)$) -- ($(A2)+(0.28, 0.28)$);
+
+\end{tikzpicture}
+\captionsetup{justification=raggedright,singlelinecheck=false}
+\caption{Qubit--qubit entanglement between $Q_1$ and $Q_3$.
+The middle qubit $Q_2$ is traced out (dashed, crossed).}
+\label{fig:QQ_entanglement}
+\end{figure}
+
+\section{Method}
+
+We utilise the density matrix formalism to model the system's evolution. The fourth-order Runge–Kutta (RK4) method is applied both to solve the coupled differential equations for synaptic depression and facilitation, Eqs.~(\ref{depression}) and~(\ref{facilitation}), and to integrate the Liouville--von Neumann equation, Eq.~(\ref{eq:Liouville}), which governs the time evolution of the density matrix $\rho(t)$ under the Hamiltonian $H$. At each discrete time step $\Delta t$, the derivative is evaluated via the commutator $[H(t),\,\rho(t)]$.
+
+We adopt the following qubit state encoding: the excited state is $|1\rangle = |\uparrow\rangle = \begin{bmatrix} 0\\ 1 \end{bmatrix}$, and the ground state is $|0\rangle = |\downarrow\rangle $. Given the initialisation, the dynamics are restricted to the single excitation subsystem, which is preserved by $H(t)$.
+
+The system is initialised in the state $|1\rangle_1$, with all other qubits in the ground state, i.e., $|0\rangle_i$ for $i \ne 1$. Under a time-independent Hamiltonian (i.e., with $r(t)$ and $u(t)$ held constant), the excitation evolves naturally and undergoes perfect periodic transfer between the first and last qubits in the chain, akin to a long-distance Rabi oscillation.
+
+This scenario serves as the baseline from which we explore the effects of introducing a time-dependent drive through the depression variable $r(t)$. We also investigate how varying the strength and characteristic times of both depression and facilitation influences the system's dynamics. In particular, we focus on whether and how the perfect state transfer (PST) regime is altered.
+
+To monitor the propagation of excitation through the chain, we compute the excitation probability of the $i$-th qubit as
+\begin{equation}
+    P_{E,Q_i}(t) = \langle 1_i| \rho(t) |1_i\rangle.
+\end{equation}
+where $|1_i\rangle$ is a short hand for the state in which the $i$-th qubit is in the excited state $|1\rangle$, while all other qubits remain in the state $|0\rangle$.
+
+\section{Results}
+We present a cohesive series of results exploring the dynamics of a three-qubit spin chain.
+
+We begin by examining the effect of depression dynamics only, establishing a baseline for subsequent analyses. We then extend our investigation to single-site entanglement within the chain, followed by an analysis of the entanglement between qubit 1 and qubit 3. Complementing this, we explore the impact of measurement on the chain's dynamics.
+
+Next, we present results showing how the parameter $U$ modulates these dynamics for depression only, highlighting its critical role in shaping the quantum characteristics of the spin chain.
+
+Finally, we extend our results to a system with $N$ qubits, and conclude with an investigation into the effect of adding facilitation dynamics $u(t)$.
+
+\subsection{\label{sec:Depression}Depression}
+
+The results in Fig.~\ref{fig:Depression only} display the effect of dynamic synapses due to depression alone in a three-qubit chain. From top to bottom, the level of synaptic depression is set to, $\tau_d = 0.01, 10, 100$ and $500$. Other parameter values are fixed at $U = 0.5$ and $\Omega = 0.05$. Each plot shows the corresponding excitation probability - that is, the probability of finding each qubit in the state $|1\rangle$ - alongside the level of depression applied, as quantified by the $r(t)$ curve (blue).
+
+It can be observed that the dynamics remain periodic across all levels of depression. However, the period changes dramatically (by more than two orders of magnitude), and the probability per period of finding the excitation localised at one of the end qubits varies with $\tau_d$. We refer to the regime where this probability is high (i.e., for low $\tau_d$ values) as the \textit{localisation regime} (LR), where the first term on the right-hand side of Eq.~(\ref{eq:r_dynamics1}) dominates. Conversely, the regime in which the wave function is significantly spread across all three qubits for most of the time is referred to as the \textit{delocalisation regime} (DR), associated with high $\tau_d$ values, where the second term in Eq.~(\ref{eq:r_dynamics1}) dominates.
+
+We will quantify and further discuss these regimes in the following sections.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+\includegraphics[width=\textwidth]{newresults/tauDepr_0.01_q2_measure.png}
+        \label{fig:tau001}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.45\textwidth} 
+\includegraphics[width=\textwidth]{newresults/tauDepr_10_q2_measure.png}
+        \label{fig:tau10}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.45\textwidth}
+\includegraphics[width=\textwidth]{newresults/tauDepr_100_q2_measure.png}
+        \label{fig:tau100}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.45\textwidth}
+\includegraphics[width=\textwidth]{newresults/tauDepr_500_q2_measure.png}
+        \label{fig:tau500}
+    \end{subfigure}
+    \captionsetup{justification=raggedright, singlelinecheck=false}
+    \caption{Excitation probability for $Q_1$ (green curve), $Q_2$ (orange curve) and $Q_3$ (violet curve) versus time. Blue curves track the dynamic depression coefficient $r(t)$. From top to bottom, $\tau_d = 0.01$, 10, 100, and 500. For all panels: $U = 0.5$, $dt = 0.01$, and measurement is taken on qubit $Q_2$. We plot 2.5 periods for $Q_1$.}
+    \label{fig:Depression only}
+\end{figure}
+
+
+
+
+\subsection{\label{sec:level2}Single site entanglement}
+An initial understanding of the localisation regime (LR) and delocalisation regime (DR) can be gained by examining the time evolution of the single-site entanglement. 
+
+Fig.~\ref{fig:singlesiteE_500} shows $N_{\text{ss}}^{Q_i}(\rho)$ for $i = 1, 2,$ and $3$ (top, middle, and bottom panels, respectively), corresponding to the DR dynamics presented in the bottom panel of Fig.~\ref{fig:Depression only} for $\tau_d = 500$.
+
+Complete localisation of the excitation in a single qubit results in zero negativity for all qubits. However, for the qubit undergoing full localisation, the corresponding negativity dip is extremely narrow, indicating that the qubit rapidly disentangles and re-entangles with the remainder of the chain. Notably, the almost constant high value and narrow dips in the negativity of $Q_2$ illustrate that, in this regime, the wave function remains substantially delocalised across at least two qubits for the majority of the time.
+
+
+
+\begin{figure}
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{newresults/Nq1-500.png}
+        %\caption{Negativity $Q_1$}
+        \label{fig:negq1}
+    \end{subfigure}
+    \vspace{-10pt}
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{newresults/Nq2-500.png}
+        %\caption{Negativity $Q_2$}
+        \label{fig:negq2}
+    \end{subfigure}
+    \vspace{-10pt}
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{newresults/Nq3-500.png}
+        %\caption{Negativity $Q_3$}
+        \label{fig:negq3}
+    \end{subfigure}\captionsetup{justification=raggedright,singlelinecheck=false}
+    \caption{Single site entanglement: Negativity versus time for: top: $Q_1$; middle: $Q_2$; bottom: $Q_3$. For all panels: $U = 0.5$, $\tau_d=500$, and measurement on $Q_2$.}
+    \label{fig:singlesiteE_500}
+\end{figure}
+
+The single site entanglement corresponding to the LR dynamics ($\tau_d$=0.01) is shown in Fig. \ref{fig:singlesiteE_0.01} .
+Here it can be observed that, with respect to the length of the period, the regions in which all qubits are disentangled, or have low entanglement, are significantly wider than in Fig. \ref{fig:singlesiteE_500}, compare for example the dips at $t\approx 45$ in Fig. \ref{fig:singlesiteE_0.01} with the ones at $t\approx 3000$ in Fig. \ref{fig:singlesiteE_500}.
+
+
+
+\begin{figure}
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{newresults/Nq1-0.01.png}
+        %\caption{Negativity $Q_1$}
+        \label{fig:negq1}
+    \end{subfigure}
+    \vspace{-10pt}
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{newresults/Nq2-0.01.png}
+        %\caption{Negativity $Q_2$}
+        \label{fig:negq2}
+    \end{subfigure}
+    \vspace{-10pt}
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{newresults/Nq3-0.01.png}
+        %\caption{Negativity $Q_3$}
+        \label{fig:negq3}
+    \end{subfigure}\captionsetup{justification=raggedright,singlelinecheck=false}
+    \caption{Single site entanglement: Negativity versus time for: top: $Q_1$; middle: $Q_2$; bottom: $Q_3$. For all panels: $U = 0.5$, $\tau_d=0.01$, and measurement on $Q_2$.
+    }
+    \label{fig:singlesiteE_0.01}
+\end{figure}
+
+
+\subsection{\label{sec:level2}Entanglement between qubits (1-3)}
+This part of the study also focuses on the entanglement between qubits $Q_1$ and $Q_3$, which quantifies their direct quantum correlation, independent of the state of $Q_2$.
+
+The entanglement between $Q_1$ and $Q_3$ reflects how strongly these two qubits are correlated, irrespective of the state of $Q_2$. We find that the dynamics of this entanglement, as measured by the corresponding negativity (calculated from Eq.~(\ref{eq:negativity})), are closely linked to the occupation probability of $Q_2$, shown in Fig.~\ref{fig:QQ_Neg}. 
+
+In both low and high depression regimes, the negativity $N_{\text{qq}}^{Q_1,Q_3}(\rho)$ between $Q_1$ and $Q_3$ reaches the same maximum value of $0.1$.
+
+The entanglement between $Q_1$ and $Q_3$ is qualitatively similar to the single-site entanglement observed for $Q_2$, but significantly smaller in magnitude. In both the low and high depression regimes, the shape of the entanglement curve reflects the symmetric role that $Q_2$ plays with respect to $Q_1$ and $Q_3$. The entanglement between $Q_1$ and $Q_3$ drops to zero when the excitation becomes fully localised on one of the qubits (i.e., when the occupation probability of a qubit equals 1).
+
+\begin{figure}
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+\includegraphics[width=\textwidth]{results/tauDepr_0.01_q2_measure.png}
+        \label{fig:tau001}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.45\textwidth} 
+\includegraphics[width=\textwidth]{results/QQ_Neg_0.01.png}
+        \label{fig:tau001}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.45\textwidth}
+\includegraphics[width=\textwidth]{results/tauDepr_500_q2_measure.png}
+        \label{fig:tau500}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.45\textwidth}
+\includegraphics[width=\textwidth]{results/QQ_Neg_500.png}
+        \label{fig:tau500}
+    \end{subfigure}
+    \captionsetup{justification=raggedright, singlelinecheck=false}
+    \caption{In black entanglement between qubits  $Q_1$  and  $Q_3$ with tracing of $Q_2$. Blue curve tracks the dynamics depression coefficient $r(t)$. Excitation probability for $Q_1$ (green curve), $Q_2$ (orange curve) and $Q_3$ (violet curve) From top to bottom: $\tau_d =$ 0.01 (panels 1,2) and 500 (panels 3,4) . For all panels: $U = 0.5$, and measurement taken on $Q_2$. We plot 2.5 periods for $Q_1$.}
+    \label{fig:QQ_Neg}
+\end{figure}
+
+\subsection{\label{sec:level2} Feedback measurement location effects, depression only}
+The choice of measurement location in our protocol plays a crucial role in influencing the dynamics of the spin chain. Specifically, in a PST chain with static couplings as defined in Eq.~(\ref{eq:PST}), and with three or more qubits, the excitation probability dynamics of the inner qubits differ qualitatively from those at the ends of the chain. We demonstrate how this feature can be exploited to switch between the delocalisation regime and localisation regime, and to significantly modify the period of the chain.
+
+In Fig.~\ref{fig:measurements}, we compare the excitation probability dynamics of a three-qubit chain when the feedback measurement is applied to $Q_1$ (top panel), $Q_2$ (middle panel), and $Q_3$ (bottom panel), with $\tau_d = 500$ (high depression rate). 
+
+Measurement on $Q_2$ induces DR. However, without any change in other parameters, measurement on $Q_1$ ($Q_3$) leads to localisation of the excitation on $Q_1$ ($Q_3$) for most of the time. This can be seen by comparing the green (violet) curves in the top (bottom) and middle panels. Furthermore, such measurements increase the period of the system by approximately 50\%. We note that, in all cases, the dynamics remain periodic.
+
+
+Without the need to add facilitation to the Hamiltonian, feedback measurement on $Q_3$ facilitates excitation transfer to the chain end: the excitation probability in $Q_3$ rises above 50\% at $t\approx 800$, compared to $t\approx 2000$ for the case of measurement done on $Q_2$ and $t\approx 4000$ for measurement done on $Q_1$.
+At the same time, by inducing LR on $Q_3$, feedback measurement on $Q_3$ improves conditions for measuring  the excitation at $Q_3$ or for further transferring it (e.g. via SWAP gate) from there to a different quantum computational array.
+
+At the other extreme, without altering the depression parameters, measurement on $Q_1$ strongly inhibits transfer. This occurs by both localising the excitation on $Q_1$ for most of the time, and by reducing—by approximately a factor of six-the duration of intervals in which $P_{E,Q_3} > 50\%$ compared to when the measurement is performed on $Q_2$ (see violet curves in the top and middle panels). The reduction is even more pronounced—almost a factor of 30-when compared to measurement on $Q_3$. These effects are clearly linked to the presence of significant synaptic depression.
+
+By contrast, when feedback measurement is applied under negligible depression (i.e., $\tau_d = 0.01$), no significant change in the dynamics is observed, as shown in Fig.~\ref{fig:measurements_0.01}. In this regime, the time evolution of $r(t)$ is primarily governed by the first term on the right-hand side of Eq.~(\ref{eq:r_dynamics1}).
+
+\textit{Note:} In the model, the qubit's excited and ground states correspond to neuronal firing (1) and non-firing (0), respectively, and the continuous population $\langle \sigma^+_i \sigma^-_i \rangle$ plays the role of the firing rate in the feedback loop that drives the depression variable $r(t)$. Changing the measurement site therefore alters the statistics of the stochastic variable $s(t)$, analogously to how changing which neuron's firing rate drives a synapse modifies the resulting plasticity dynamics.
+However, the reason different measurement sites produce qualitatively different behaviour here is rooted in the quantum dynamics: under PST couplings, inner and end qubits have distinct population profiles, a feature with no direct classical counterpart.
+
+
+\begin{figure} [H]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{newresults/measureQ1.png}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{newresults/measureQ3.png}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{newresults/measureQ2.png}
+    \end{subfigure}
+    \captionsetup{justification=raggedright,singlelinecheck=false}
+    \caption{Excitation probabilities vs time for feedback measurement in different sites: Top: $Q_1$ (green); middle: $Q_3$ (violet); Bottom: $Q_2$ (orange). For all panels: $U = 0.5$, $\tau_d=500$, and $dt=0.01$.
+    }
+    
+    \label{fig:measurements}
+\end{figure}
+
+
+\begin{figure} [H]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{results/jan2024/measureQ1Q2Q3_0.01.png}
+        %\caption{Measurement on $Q_1$ ($\rho_{44}$), Localisation}
+        \label{fig:measureQ1}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{results/jan2024/measureQ1Q2Q3_0.01.png}
+       % \caption{Measurement on $Q_2$ ($\rho_{22}$), Delocalisation}
+        \label{fig:measureQ2deloc}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{results/jan2024/measureQ1Q2Q3time_0.01.png}
+       % \caption{Measurement on $Q_3$ ($\rho_{11}$), Localisation}
+        \label{fig:measureQ3}
+    \end{subfigure}
+    \captionsetup{justification=raggedright,singlelinecheck=false}
+    \caption{Excitation probabilities vs time for feedback measurement in different sites: Top: $Q_1$; middle: $Q_2$; Bottom: $Q_3$. For all panels: $U = 0.5$, $\tau_d=0.01$, and $dt =0.01$.}
+    
+    \label{fig:measurements_0.01}
+\end{figure}
+
+\subsection{Impact of the release probability U on occupation probabilities}
+
+We also observe that the parameter $U$ plays a significant role in the system's dynamics. For instance, the period length tends to increase linearly with $U$, depending on the value of $\tau_d$. This relationship is illustrated in Fig.~\ref{fig:U0a}, where the $y$-axis represents the transfer time ($T_{\mathrm{tr}}$) of information between $Q_1$ and $Q_3$.
+
+We define $T_{tr}$ as the time for the excitation to transfer from $P_{E,Q_1}$, to  $P_{E,Q_3}$, namely
+\begin{equation}
+T_{tr}=t\left(P_{E, Q_3}=1\right)-t\left(P_{E, Q_1}=1\right).
+\end{equation}
+
+In Fig.~\ref{fig:U0a}, each point corresponds to the average difference in $T_{\mathrm{tr}}$ over the first three periods. A least-squares polynomial fit of degree one (i.e., a straight line) was applied to the data, resulting in the linear trends shown. For small values of $\tau_d$, the transfer time between $Q_1$ and $Q_3$ remains relatively constant. However, as $\tau_d$ increases, the transfer time begins to rise rapidly. This indicates that large values of $\tau_d$ can significantly increase the time required for excitation transfer between the qubits.
+
+The release probability $U$ offers an additional means of controlling the system’s periodicity. The interplay between $U$ and varying $\tau_d$ values in a three-qubit chain can either accelerate or decelerate communication across the spin chain, illustrating a distinctive quantum control effect.
+
+In Fig.~\ref{fig:U0b}, we plot the slope (coefficient $b$) for different values of $\tau_d$, based on the linear relation $T_{\mathrm{tr}} = a + bU$. The figure reveals a linear relationship between $\tau_d$ and the coefficient $b$.
+
+\begin{figure}
+\includegraphics[width=0.45\textwidth]{newresults/Ttr.png}
+\captionsetup{justification=raggedright,singlelinecheck=false}
+\caption{Effect of $U$: Time of transfer ($T_{tr}$) (averaged over 3 consecutive periods) for the  expectation between $Q_1$ and $Q_3$ vs $U$ for different $\tau_d$ with $dt=0.01$.}
+\label{fig:U0a}
+\end{figure}
+
+\begin{figure}
+\includegraphics[width=0.45\textwidth]{newresults/Ttr2.png}
+\captionsetup{justification=raggedright,singlelinecheck=false}
+\caption{Coefficient b from $T_{tr}=a+b U$ for various $\tau_d$ with $dt=0.01$.}
+\label{fig:U0b}
+\end{figure}
+
+\subsection{Average duration of high excitation intervals and average fraction of time per period versus baseline utilisation factor}
+
+Fig.~\ref{fig:U1} depicts the time interval, $\Delta t_{90\%}$, during which there is at least a 90\% probability of measuring the excitation in $Q_3$, plotted against $U$. This interval can be interpreted as the localisation time for that qubit. Notably, as $U$ increases, the duration over which $Q_3$ maintains a 90\% or higher excitation probability within each period also increases.
+
+\begin{figure}
+\includegraphics[width=0.45\textwidth]{newresults/depression_100_U_average_high_excitation.png}
+\captionsetup{justification=raggedright,singlelinecheck=false}
+\caption{Average duration of high excitation intervals for $Q_3$ (where $P_{E,Q_3} \geq 0.9$) versus baseline utilisation factor $U$. Each data point represents the mean time duration during which $P_{E,Q_3} \geq 90\%$, averaged over the first 3 periods. The data is obtained under conditions of synaptic depression with a time constant $\tau_d=100$, $dt=0.01$.}
+\label{fig:U1}
+\end{figure}
+
+In Fig.~\ref{fig:U2} we show the normalised high-excitation duration, $\Delta t_{90\%}/T_{tr}$, as a function of $U$. Comparing with Fig.~\ref{fig:U1}, we observe that although the absolute duration $\Delta t_{90\%}$ increases with $U$, the fraction of each period spent in high excitation decreases. This indicates that the transfer time $T_{tr}$ grows faster than $\Delta t_{90\%}$ as $U$ increases.
+
+\begin{figure}
+\includegraphics[width=0.5\textwidth]{newresults/depression_100_U_average_fraction_high_excitation.png}
+\captionsetup{justification=raggedright,singlelinecheck=false}
+\caption{Normalised (divided by $T_{tr}$) average duration of high excitation intervals for $Q_3$ (where $P_{E,Q_3} \geq 0.9$) versus the baseline utilisation factor ($U$). The data is obtained under conditions of synaptic depression with a time constant $\tau_d=100$. Each point represents the average over the simulation of the first 3 periods, with $dt=0.01$.}
+\label{fig:U2}
+\end{figure}
+
+A more intuitive way to visualise the data is to plot the occupation probability $P_{E,Q_3}$ versus time for different values of $U$; see Fig.~\ref{fig:visualisation}. The following observations can be made.
+
+When examining the portion of each curve above the 90\% threshold (dashed line) within a single period, the duration for which the blue curve remains above this level is shorter than that of the green curve ($U = 1$). Specifically, the time interval above the 90\% threshold for the green curve is approximately 1.5 times longer than that of the blue curve. However, within one period of the green curve, we observe approximately seven full periods of the blue curve.
+
+For $U = 0.1$, the oscillations in the occupation probability are more frequent, i.e., they have shorter periods. The peaks surpass the 90\% threshold more often compared to higher values of $U$. Although the time spent above the threshold in each cycle is short, the high frequency of these events compensates for this over the course of the simulation.
+
+In contrast, for $U = 1$, the oscillations are less frequent and have longer periods. The peaks above the 90\% threshold occur less often than for $U = 0.1$ and $U = 0.5$ (orange curve). Although the duration above the threshold in each oscillation is longer, it is not sufficient to offset the lower frequency over the full simulation time.
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{newresults/averagedurationvisual.png}
+    \caption{Occupation probability $P_{E,Q_3}$ for $Q_3$ with $\tau_d=100$ versus time and measurement on $Q_2$, $dt=0.01$.}
+    \label{fig:visualisation}
+\end{figure}
+
+\section{Chain with N > 3 qubits}
+\subsection{Chain with N=6 qubits with PST}
+In this section, initial results are presented for a spin chain of N qubits with perfect state transfer, Fig. \ref{fig:6circle_chain}.
+
+\begin{figure} [H]
+\centering
+\begin{tikzpicture}[start chain=going right, node distance=0.6 cm]
+    % Circles
+    \node[on chain, circle, draw, fill=red!30, minimum size=0.75cm] (Q1) {$Q_1$};
+    \node[on chain, circle, draw, minimum size=0.75cm] (Q2) {$Q_2$};
+    \node[on chain, circle, draw, minimum size=0.75cm] (Q3) {$Q_3$};
+    \node[on chain, circle, draw, minimum size=0.75cm] (Q4) {$Q_4$};
+    \node[on chain, circle, draw, minimum size=0.75cm] (Q5) {$Q_5$}; % Added Q5
+    \node[on chain, circle, draw, minimum size=0.75cm] (Q6) {$Q_6$}; % Added Q6
+    
+    % Lines between circles
+    \draw (Q1.east) -- (Q2.west);
+    \draw (Q2.east) -- (Q3.west);
+    \draw (Q3.east) -- (Q4.west);
+    \draw (Q4.east) -- (Q5.west); % Line to Q5
+    \draw (Q5.east) -- (Q6.west); % Line to Q6
+\end{tikzpicture}
+\caption{Six-qubits' chain with excitation on $Q_1$ (pink shade).}
+\label{fig:6circle_chain}
+\end{figure}
+The Hamiltonian takes the following form, with the local z-component omitted.
+\begin{equation}
+H(t) = \frac{1}{2} \sum_{i, i+1} \Omega_{i, i+1} r_{i,i+1}(t)\left[ \sigma_{x_i} \otimes \sigma_{x_{i+1}} + \sigma_{y_i} \otimes \sigma_{y_{i+1}} \right],
+\end{equation}
+
+where $\sigma_{x_i} \otimes \sigma_{x_{i+1}}$ is defined as
+\begin{equation}
+\sigma_{x_i} \otimes \sigma_{x_{i+1}} = \mathbb{I}^{\otimes(i-1)} \otimes \sigma_{x_i} \otimes \sigma_{x_{i+1}} \otimes \mathbb{I}^{\otimes(N-i-1)},
+\end{equation}
+where $\mathbb{I}^{\otimes(k)}$ denotes the identity operator on $k$ qubits. This ensures that the operation only directly affects qubits $i$ and $i+1$, with the rest of the qubits remaining unaffected by this particular interaction term.
+
+At any time, all couplings are rescaled by \( r(t) \), such that \( r_{i,i+1}(t) = r(t) \) for all \( i \) values. $\Omega_{i, i+1}$ satisfy requirements for PST.
+
+% Suggested insertion at the start of Section VI (N>3), before presenting the 6-qubit results.
+
+The PST coupling profile of Eq.~\eqref{eq:PST} can be written as
+$\Omega_{i,i+1} = \Omega\,\sqrt{i(N-i)}$~\cite{Nikolopoulos2004},
+where the prefactor $\Omega$ is chosen so that
+the largest coupling in the chain equals a reference energy scale $J_{\max}$.
+Since $\sqrt{i(N-i)}$ is maximised at the centre of the chain, one obtains
+\begin{equation}
+  \Omega =
+  \begin{cases}
+    \dfrac{2\,J_{\max}}{N}                              & N \text{ even},\\[8pt]
+    \dfrac{J_{\max}}{\sqrt{N^{2}/4 - 1/4}}              & N \text{ odd},
+  \end{cases}
+  \label{eq:Omega_norm}
+\end{equation}
+so that $\max_{i}\,\Omega_{i,i+1} = J_{\max}$ in both cases.
+
+For the six-qubit chain, we set $J_{\max} = 1$, giving
+$\Omega = 2/6 = 1/3$ via Eq.~\eqref{eq:Omega_norm}. Substituting into
+Eq.~\eqref{eq:PST} yields the coupling profile
+\begin{equation}
+  \Omega_{1,2} = \Omega_{5,6} \approx 0.745, \quad
+  \Omega_{2,3} = \Omega_{4,5} \approx 0.943, \quad
+  \Omega_{3,4} = 1.0,
+\end{equation}
+
+\subsection{Preliminary results
+}
+
+Preliminary results are presented to illustrate how depression alone, and variations in its parameters, affect the occupation probability in an extended qubit chain.
+
+In the first instance, the simulation results for $N = 6$ qubits, shown in Fig.~\ref{fig:6circle_chain_tau0.01}, resemble the occupation probability dynamics observed in the three-qubit case. We observe clear periodicity and perfect state transfer between the first and last qubits, in the absence of depression.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.45\textwidth]{newresults/NqubitsrhoQ2_0.01.png}
+\captionsetup{justification=raggedright,singlelinecheck=false}
+\caption{Occupation probability for a six-qubit chain with PST-adjusted couplings under synaptic depression. Parameters: $\tau_d = 0.01$, $U = 0.5$, and $dt = 0.01$. Feedback measurement is applied on $Q_2$, with the initial excitation on $Q_1$.}
+\label{fig:6circle_chain_tau0.01}
+\end{figure}
+
+However, when $\tau_d = 10$ is set to introduce depression, a transient period is observed. For instance, this transient behaviour persists until approximately $t \approx 15$ time units, as shown in Fig.~\ref{fig:6circle_chain_tau10_Q2}. The system eventually achieves regular periodicity, ensuring high-fidelity transfer of quantum states from one end of the chain to the other.
+
+Fig.~\ref{fig:6qubit_depression} extends this analysis to the 6-qubit
+PST chain under synaptic depression with $\tau_d = 500$.
+The qualitative behaviour observed in the 3-qubit case is preserved:
+measurement on $Q_1$ strongly inhibits transfer by localising the
+excitation near the measured site and depleting the synaptic resource
+$r(t)$. This persistent effect as the chain is scaled from three to six qubits, confirming that the interplay between PST dynamics and synaptic depression is robust to system size.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.45\textwidth]{newresults/NqubitsrhoQ2_10.png}
+\captionsetup{justification=raggedright,singlelinecheck=false}
+\caption{Occupation probability for a six-qubit chain with PST-adjusted couplings under synaptic depression. Parameters: $\tau_d = 10$, $U = 0.5$, and $dt = 0.01$. Feedback measurement is performed on $Q_2$, with the initial excitation applied to $Q_1$.}
+\label{fig:6circle_chain_tau10_Q2}
+\end{figure}
+
+\begin{figure}
+\centering
+    \includegraphics[width=\linewidth]{newresults/measureQ1_6Qubits.png}
+    \captionsetup{justification=raggedright,singlelinecheck=false}
+    \caption{Occupation probability for a six-qubit chain with PST-adjusted couplings under synaptic depression. Parameters: $\tau_d = 500$, $U = 0.5$, and $dt = 0.01$. Feedback measurement is performed on $Q_1$, with the initial excitation applied to $Q_1$.}
+    \label{fig:6qubit_depression}
+\end{figure}
+
+\section{Depression and Facilitation}
+
+We now investigate the interplay between depression and facilitation dynamics, and their collective contribution to the system's behaviour.
+When facilitation is added, the release probability becomes time-dependent, governed by $u(t)$ rather than the fixed baseline $U$. The Hamiltonian retains the same form but with time-dependent couplings:
+\begin{equation}
+\mathcal{H}_{X Y}=\frac{1}{2} \sum_{i=1}^{N-1} \Omega_{i, i+1}(t)\left(\sigma_x^i \sigma_x^{i+1}+\sigma_y^i \sigma_y^{i+1}\right).
+\label{eq:timedependentHF}
+\end{equation}
+The equations determining the system dynamics are now given by
+\begin{eqnarray}
+\frac{\mathrm{d} \rho(t)}{\mathrm{d} t} &=& -i[H(t), \rho(t)], \label{eq:density_operator} \\
+\frac{\mathrm{d} r(t)}{\mathrm{d} t} &=& \frac{1-r(t)}{\tau_d}-u(t)\, r(t)\, s(t), \label{eq:r_dynamics} \\
+\frac{\mathrm{d} u(t)}{\mathrm{d} t} &=& \frac{U-u(t)}{\tau_f}+U(1-u(t))\, s(t), \label{eq:u_dynamics}
+\end{eqnarray}
+where $s(t)$ is the stochastic variable defined in Eqs.~(\ref{eq:s_time})--(\ref{eq:s_update}).
+
+Following the original classical model, the effective coupling takes the form $\Omega_{i,i+1}(t) = \Omega_{i,i+1}\, u(t)\, r(t)$, where the product $u(t)\,r(t)$ represents the fraction of neurotransmitter actually released at each spike.
+
+\subsection{Self-cancellation of facilitation in open chains}
+
+To determine whether facilitation produces qualitatively distinct dynamics from depression alone, we fix $\tau_d = 500$ and sweep the facilitation timescale over $\tau_f \in \{0.1,\, 1,\, 10,\, 500\}$, spanning three orders of magnitude from the fast-facilitation regime ($\tau_f \ll \tau_d$) to the matched regime ($\tau_f = \tau_d$).
+
+Fig.~\ref{fig:tauf_summary} presents the results. Despite the time-averaged release probability $\langle u \rangle$ varying substantially---from $\langle u \rangle \approx U = 0.5$ at $\tau_f = 0.1$ (where $u$ relaxes back to baseline between spikes) to $\langle u \rangle \approx 1$ at $\tau_f = 500$ (where $u$ accumulates and saturates)-the time-averaged effective coupling $\langle u \cdot r \rangle$ remains effectively constant across all values of $\tau_f$, at approximately $U \cdot \langle r \rangle$.
+
+This invariance arises from a dynamical self-cancellation: an elevated $u(t)$ amplifies the depletion term $-u\,r\,s$ in Eq.~(\ref{eq:r_dynamics}), causing $r(t)$ to decay proportionally faster. The product $u(t)\,r(t)$ is therefore approximately conserved under changes in $\tau_f$, rendering the excitation dynamics and transfer times nearly identical to the depression-only case across all facilitation timescales tested.
+
+% ----- FIGURE: tau_f sweep summary -----
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{results2026/1.png}
+        \caption{Time-averaged effective coupling $\langle u \cdot r \rangle$.}
+        \label{fig:tauf_eff}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{results2026/2.png}
+        \caption{Time-averaged release probability $\langle u \rangle$.}
+        \label{fig:tauf_u}
+    \end{subfigure}
+    \captionsetup{justification=raggedright, singlelinecheck=false}
+    \caption{Facilitation impact for $\tau_d = 500$, $U = 0.5$, measurement on $Q_2$. (a)~Despite $\langle u \rangle$ varying from $0.5$ to $\approx 1$ (panel b), the effective coupling $\langle u \cdot r \rangle$ remains flat at $\approx U \langle r \rangle$, well below the depression-only value $\langle r \rangle$ (dashed green). This demonstrates the dynamical self-cancellation between facilitation and depression in an open chain.}
+    \label{fig:tauf_summary}
+\end{figure}
+
+This result has a clear physical interpretation: in an open chain without recurrent connections, every spike that increases $u$ simultaneously depletes $r$ through the same coupling term. The two variables are dynamically conjugate in this geometry-facilitation cannot outpace depression because both are driven by the same stochastic events $s(t)$.
+
+In the classical working memory model of Mongillo \textit{et al.}~\cite{Mongillo:2008}, facilitation plays a functional role precisely because the network contains recurrent connections: elevated $u$ increases the firing rate of downstream neurons, which in turn generate \emph{additional} spikes that further boost $u$ without proportionally depleting the same synaptic resources. This positive feedback loop breaks the self-cancellation.
+
+We therefore conclude that incorporating recurrent connectivity, for example, through a ring topology or non-zero long-range couplings into the quantum model is a necessary condition for facilitation to produce qualitatively distinct dynamics from depression alone. This constitutes an important direction for future work.
+
+\section{Discussion}
+Our work has led to several key discoveries regarding the dynamics of qubit occupation and their quantum correlations in a spin chain system, expanding upon the original findings from Torres’ work.
+
+From the simulations and in all scenarios, we observe a periodic behaviour in the three-qubit chain.
+
+By manipulating the parameters of depression ($\tau_d$), and the variable $U$, we can significantly alter the oscillation period of the chain across different scales. Specifically, in certain conditions, adjusting $U$ can effectively increase the period, which may prove beneficial.
+
+Additionally, the system's response varies based on whether it is in a state of depression or not. This variation affects the oscillation's profile, allowing us to modify the duration of excitation in the final spin ($Q_3$), influencing localisation or delocalisation.
+
+Besides, the period's length tends to increase linearly with $U$, depending on the values of $\tau_d$.
+
+Furthermore, the intricate interplay between qubit dynamics and the depression mechanisms can be leveraged to create prolonged entanglement in the system, allowing for long-lasting entanglement generation
+
+Finally, we demonstrated that the key dynamical features, namely
+periodicity, localisation and delocalisation regimes, and
+depression-controlled transfer times, persist when the chain is extended
+to $N=6$ qubits. Furthermore, we showed that facilitation does not
+produce qualitatively distinct dynamics from depression alone in an open
+chain, owing to the dynamical self-cancellation between $u(t)$ and $r(t)$.
+
+
+\section{Limitations and Future Work}
+
+The limitations of the current model and the potential avenues for exploration are extensive. For instance, the system could be investigated under different topologies that allow for feedback loops in the spin chain, potentially revealing a distinct impact of facilitation (\textit{we can introduce couplings that are currently set to zero}). As noted, feedback loops may prove necessary when drawing comparisons with the classical model for working memory. Moreover, the inhomogeneous case also requires further investigation. 
+
+A natural extension of exploring inhomogeneity involves introducing a bias in on-site energies or considering a ring topology where partial symmetry breaking could lead to “ratchet-like” transport~\cite{Kohler2005}. In such configurations, an excitation may preferentially propagate in one direction, complicating its return journey and effectively extending the period length. If the chain were otherwise unperturbed and able to support perfect state transfer, adding a small bias or creating a ring geometry might allow excitations to be “pushed” in a preferred loop, similar to classical ratchet phenomena. This approach is conceptually simpler than large-scale modifications and could uncover novel quantum transport or current-like effects in these networks.
+
+Additionally, examining the effect of temperature on the system constitutes another avenue of ongoing work.
+
+Our choice of the XY Hamiltonian for this study is grounded in its specific properties. The XY Hamiltonian describes interactions in the XY-plane, sensitive to both $X$ and $Y$ spin components, and is instrumental in achieving perfect state transfer. This stems from the eigenvalues and eigenvectors of the XY Hamiltonian possessing unique attributes that enable the rephasing and reconstruction of the quantum state at the receiving end. Future research may explore how other Hamiltonians, such as XXY or Heisenberg, compare in their capacity to facilitate perfect state transfer.
+
+Just as synaptic plasticity adjusts the strength of connections between neurons based on activity, quantum entanglement could be modulated to represent the strength of connections between qubits in a quantum spin network. Future work might investigate how entanglement patterns could be dynamically adapted to store and retrieve information, mirroring synaptic adjustments in biological networks. This line of inquiry could examine methods for encoding and recovering quantum memories within more complex spin-chain architectures, where information is embedded in the qubits’ superpositions and entanglement. Likewise, quantum memories could be retrieved by sending ‘quantum cues’—possibly specific types of excitations—into the spin network.
+
+When employing the PST formalism, the most significant difference between real neurons and quantum spins lies in the mechanisms of transfer and the fidelity of information transmission. Neuronal signal transmission is probabilistic and subject to various influences that can alter signal strength and interpretation. Consequently, further theoretical and practical insights are needed to bridge these quantum-classical parallels and advance our understanding of complex quantum networks.
+
+
+
+\section{Conclusion}
+
+From our results, we conclude that a decrease in activity within the spin chain increases the time required for the excitation to propagate from the first to the last qubit. Larger depression parameters ($\tau_d$) demand more precise measurements, particularly for capturing the rapid decay of excitation spikes. Although reduced activity does not block information transfer, it does slow it, thereby lowering the probability of accurately measuring the excitation. Consequently, more careful measurement techniques are needed.
+
+A key finding is that the choice of qubit for measurement strongly influences the chain's dynamics, especially regarding localisation and delocalisation phenomena. Interestingly, increasing the level of depression does not halt information transfer but instead induces a delocalisation regime (DR), further underscoring the need for precise measurement protocols.
+
+One could also incorporate elements of control theory, such as feedback loops, along with techniques like chirped pulse amplification. In our setup, a time-dependent Hamiltonian steers the system towards a desired state, offering a versatile means to adjust and optimise the spin chain's performance on the fly.
+
+Introducing time-dependent terms into spin chain protocols thus enhances both flexibility and efficiency. Traditionally, spin chains are configured for a single purpose, and inaccuracies in coupling strengths may render the system unusable unless suboptimal performance is acceptable. By contrast, a feedback loop acting on time-dependent Hamiltonian parameters makes it possible to dynamically tailor and refine system behaviour.
+
+Our findings also relate directly to the entanglement properties of the chain. The entanglement depends on the fraction of each period during which the excitation resides in $Q_3$. In some cases (e.g. Fig \ref{fig:QQ_Neg}), the negativity $N_{\text{qq}}^{Q_1,Q_3}(\rho)$ reaches a consistent maximum value of 0.1. Overall, the three-qubit scenario offers a richer landscape for quantum correlations, manifesting as distinct entanglement types.
+
+Taken together, these insights offer novel perspectives on how quantum spin-chain dynamics might be governed by biologically-inspired depression and facilitation mechanisms. They may also serve as a bridge between quantum information science and contemporary neuroscience research, potentially enriching both fields through further interdisciplinary exploration.
+\newpage
+% =============================================================================
+% APPENDIX A: Simulation benchmarks
+% Place after \end{document} body, inside \appendix block
+% =============================================================================
+\appendix
+
+\section{Preliminary hardware implementation}
+\label{app:hardware}
+
+As a proof of concept, we implemented the depression-modulated spin-chain dynamics on IBM quantum hardware (Heron r2 processors, backends \texttt{ibm\_fez} and \texttt{ibm\_marrakesh}) using a second-order Suzuki--Trotter decomposition. The depression trajectory $r(t)$ was pre-computed classically and encoded into time-dependent gate angles, with each Trotter layer using its own value of $r(t_i)$. Circuits were executed with 4096 shots per time step, transpiler optimisation level~3, and XY4 dynamical decoupling.
+
+% Requires: \usepackage{tikz}
+%           \usetikzlibrary{decorations.pathreplacing, calc}
+
+\begin{figure}[H]
+\centering
+
+% --- (a) Single S2 Trotter step ---
+\begin{tikzpicture}[
+    gate/.style={draw, fill=#1, minimum width=0.55cm, minimum height=0.4cm,
+                 font=\tiny\sffamily, rounded corners=1.5pt, inner sep=1pt},
+    gate/.default={teal!15},
+    gateP/.style={gate={violet!15}},
+    scale=0.82, transform shape
+]
+
+\node[anchor=west, font=\small\bfseries] at (-1.2, 1.2) {(a)};
+
+% Qubit wires
+\foreach \y/\name in {0/$Q_1$, -1.0/$Q_2$, -2.0/$Q_3$} {
+    \draw[gray] (-0.3,\y) -- (8.8,\y);
+    \node[left, font=\small] at (-0.3,\y) {\name};
+}
+
+% --- U12(dt/2) ---
+\node[gate, draw=teal!60] (rxx1a) at (0.6,0) {\textsf{RXX}};
+\node[gate, draw=teal!60] (rxx1b) at (0.6,-1.0) {\textsf{RXX}};
+\draw[teal!60, thick] (rxx1a.south) -- (rxx1b.north);
+
+\node[gate, draw=teal!60] (ryy1a) at (1.6,0) {\textsf{RYY}};
+\node[gate, draw=teal!60] (ryy1b) at (1.6,-1.0) {\textsf{RYY}};
+\draw[teal!60, thick] (ryy1a.south) -- (ryy1b.north);
+
+\draw[decorate, decoration={brace, amplitude=3pt, mirror}, teal!80]
+    (0.2,-1.45) -- (2.0,-1.45);
+\node[font=\tiny, teal!80!black] at (1.1,-1.75) {$U_{12}(\delta t/2)$};
+
+% --- U23(dt) ---
+\node[gateP, draw=violet!60] (rxx2a) at (3.0,-1.0) {\textsf{RXX}};
+\node[gateP, draw=violet!60] (rxx2b) at (3.0,-2.0) {\textsf{RXX}};
+\draw[violet!60, thick] (rxx2a.south) -- (rxx2b.north);
+
+\node[gateP, draw=violet!60] (ryy2a) at (4.0,-1.0) {\textsf{RYY}};
+\node[gateP, draw=violet!60] (ryy2b) at (4.0,-2.0) {\textsf{RYY}};
+\draw[violet!60, thick] (ryy2a.south) -- (ryy2b.north);
+
+\draw[decorate, decoration={brace, amplitude=3pt, mirror}, violet!80]
+    (2.6,-2.45) -- (4.4,-2.45);
+\node[font=\tiny, violet!80!black] at (3.5,-2.75) {$U_{23}(\delta t)$};
+
+% --- U12(dt/2) ---
+\node[gate, draw=teal!60] (rxx3a) at (5.4,0) {\textsf{RXX}};
+\node[gate, draw=teal!60] (rxx3b) at (5.4,-1.0) {\textsf{RXX}};
+\draw[teal!60, thick] (rxx3a.south) -- (rxx3b.north);
+
+\node[gate, draw=teal!60] (ryy3a) at (6.4,0) {\textsf{RYY}};
+\node[gate, draw=teal!60] (ryy3b) at (6.4,-1.0) {\textsf{RYY}};
+\draw[teal!60, thick] (ryy3a.south) -- (ryy3b.north);
+
+\draw[decorate, decoration={brace, amplitude=3pt, mirror}, teal!80]
+    (5.0,-1.45) -- (6.8,-1.45);
+\node[font=\tiny, teal!80!black] at (5.9,-1.75) {$U_{12}(\delta t/2)$};
+
+% Dashed separators
+\draw[gray, dashed, thin] (2.3,0.4) -- (2.3,-2.4);
+\draw[gray, dashed, thin] (4.7,0.4) -- (4.7,-2.4);
+
+% Top brace
+\draw[decorate, decoration={brace, amplitude=4pt}, black!60]
+    (0.2,0.5) -- (6.8,0.5);
+\node[font=\scriptsize, black!70] at (3.5,0.95)
+    {one S2 Trotter step $= 6$ two-qubit gates};
+
+\end{tikzpicture}
+
+\vspace{12pt}
+
+% --- (b) Full circuit structure ---
+\begin{tikzpicture}[
+    block/.style={draw, fill=#1, minimum width=0.9cm, minimum height=0.5cm,
+                  font=\scriptsize\sffamily, rounded corners=2pt},
+    block/.default={teal!12},
+    scale=0.82, transform shape
+]
+
+\node[anchor=west, font=\small\bfseries] at (-1.2, 0.6) {(b)};
+
+% X gate
+\node[block={orange!12}, draw=orange!50] (x) at (0,0) {$X$ on $Q_1$};
+
+% Trotter steps
+\node[block={teal!12}, draw=teal!50] (s1) at (2.0,0) {S2 step};
+\node[font=\tiny, teal!70] at (2.0,-0.45) {$r(t_0)$};
+
+\node[block={teal!12}, draw=teal!50] (s2) at (3.6,0) {S2 step};
+\node[font=\tiny, teal!70] at (3.6,-0.45) {$r(t_1)$};
+
+\node[font=\sffamily] at (4.9,0) {$\cdots$};
+
+\node[block={teal!12}, draw=teal!50] (sn) at (6.2,0) {S2 step};
+\node[font=\tiny, teal!70] at (6.2,-0.45) {$r(t_{n-1})$};
+
+\node[block={gray!12}, draw=gray!50] (m) at (8.0,0) {Measure};
+
+% Arrows
+\draw[->, thick, gray!60] (x) -- (s1);
+\draw[->, thick, gray!60] (s1) -- (s2);
+\draw[->, thick, gray!60] (s2) -- (4.5,0);
+\draw[->, thick, gray!60] (5.3,0) -- (sn);
+\draw[->, thick, gray!60] (sn) -- (m);
+
+% Bottom brace
+\draw[decorate, decoration={brace, amplitude=3pt, mirror}]
+    (1.4,-0.75) -- (6.8,-0.75);
+\node[font=\tiny, black!60] at (4.1,-1.05)
+    {$n$ layers, each with its own $r(t_i)$ $\;\to\;$ $6n$ two-qubit gates};
+
+\end{tikzpicture}
+
+\captionsetup{justification=raggedright, singlelinecheck=false}
+\caption{Circuit structure for the Trotterised simulation.
+\textbf{(a)}~One second-order (S2) Trotter step, consisting of
+$U_{12}(\delta t/2)\,U_{23}(\delta t)\,U_{12}(\delta t/2)$.
+Each bond unitary decomposes into an RXX--RYY pair
+(since $[\sigma_x\sigma_x,\,\sigma_y\sigma_y]=0$),
+giving six two-qubit gates per step.
+Gate angles are set by the instantaneous depression value:
+$\theta = J\,r(t_i)\,\delta t$ for half-steps and
+$2J\,r(t_i)\,\delta t$ for full steps.
+\textbf{(b)}~Full circuit at time step~$n$: the initial
+$X$ gate prepares the excitation on~$Q_1$, followed by $n$
+Trotter layers whose gate angles vary because each layer
+uses a different $r(t_i)$.}
+\label{fig:trotter-circuit}
+\end{figure}
+\subsection{Deep depression with feedback on Q2: delocalisation regime}
+\label{sec:result-deep-Q2}
+
+To probe the regime where depression dominates the dynamics, we increase the recovery timescale to $\tau_d = 50.0$ ($\tau_d / T^* \approx 32$), keeping all other parameters unchanged ($\Omega = 1.0$, $U = 0.5$, feedback on Q2) and extending the time window to $t_{\max} = 15.0$ (60 Trotter steps, up to 354 two-qubit gates). Circuits were executed on \texttt{ibm\_marrakesh}.
+
+Figure~\ref{fig:deep-Q2} shows the measured site populations alongside the S2 Trotter predictions. The synaptic resource $r(t)$ decays smoothly from unity to approximately $0.2$ over the simulation window, reducing the effective coupling by roughly 80\%. This progressive weakening has two visible consequences in the population dynamics. First, the oscillation period stretches markedly: early transfer cycles ($t < 4$) complete on the timescale set by the bare coupling, while later cycles ($t > 8$) are approximately three times longer. Second, the oscillation amplitude diminishes and the three site populations converge toward one another at late times, with Q2 remaining slightly elevated throughout.
+
+The hardware data track the theoretical curves well through $t \approx 6$--$7$, corresponding to roughly four complete transfer cycles. Beyond this point the signal persists but the scatter increases, consistent with the estimated process fidelity declining toward $\sim$0.6 as the cumulative two-qubit gate count exceeds 200.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth]{newresults/QM_run_Q2.png}
+       \captionsetup{justification=raggedright, singlelinecheck=false}
+    \caption{Deep depression with feedback on Q2 ($\tau_d = 50.0$, $U = 0.5$, \texttt{ibm\_marrakesh}). Top panel: site populations $P_i(t)$ from hardware (points) and S2 Trotter theory (solid lines). The dashed vertical line marks the estimated fidelity cutoff. Middle panel: synaptic resource $r(t)$. Bottom panel: estimated process fidelity $\mathcal{F}_n$; the horizontal dashed line indicates the acceptance threshold $\mathcal{F}_n = 0.2$.}
+    \label{fig:deep-Q2}
+\end{figure}
+
+\begin{acknowledgments}
+We wish to acknowledge the support of the University of York for this research and EPSRC DTP Quantum funding.
+\end{acknowledgments}
+
+\section*{Data Availability Statement}
+
+AIP Publishing believes that all datasets underlying the conclusions of the paper should be available to readers. Authors are encouraged to deposit their datasets in publicly available repositories or present them in the main manuscript. All research articles must include a data availability statement stating where the data can be found. 
+
+The data that support the findings of this study are available from the corresponding author upon reasonable request.
+
+
+%\nocite{*}
+\bibliography{aipsamp.bib}
+% Produces the bibliography via BibTeX.
+
+\end{document}
+%
+% ****** End of file aipsamp.tex ******
